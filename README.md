@@ -6,6 +6,7 @@ A modified version of [GMaps WV](https://github.com/woheller69/maps) by woheller
 Changes (2026-12-29, FelixxlPluto):
 - Save places locally (name and coordinates from the current page), then open, rename or delete them
 - GPX 1.1 export and import without duplicates
+- Lists with an emoji; places or lists with an emoji are shown on the map (drawn by the app, invisible to Google)
 - Own app ID, name and icon
 - Removed the two startup dialogs of the original developer
 

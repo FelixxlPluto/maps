@@ -40,6 +40,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -392,8 +393,13 @@ public class MainActivity extends Activity {
                 }
                 mapsWebView.loadUrl(url);
             }
+
+            @Override
+            public View mapView() {
+                return mapsWebView;
+            }
         });
-        placesUi.addButton();
+        placesUi.addControls();
 
     }
 

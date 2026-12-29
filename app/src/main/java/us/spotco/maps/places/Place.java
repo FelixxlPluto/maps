@@ -15,8 +15,18 @@ public final class Place {
     public final String link;
     /** Time of saving (ISO 8601, UTC), or null. */
     public final String time;
+    /** Own emoji, or null. */
+    public final String icon;
+    /** Name of the list this place is in, or null. */
+    public final String list;
 
     public Place(String name, double lat, double lon, String link, String time) {
+        this(name, lat, lon, link, time, null, null);
+    }
+
+    public Place(String name, double lat, double lon, String link, String time, String icon, String list) {
+        this.icon = firstEmoji(icon);
+        this.list = list == null || list.trim().isEmpty() ? null : list.trim();
         this.lat = lat;
         this.lon = lon;
         this.name = name == null || name.trim().isEmpty() ? coordinates(lat, lon) : name.trim();
@@ -24,8 +34,35 @@ public final class Place {
         this.time = time;
     }
 
-    public Place withName(String newName) {
-        return new Place(newName, lat, lon, link, time);
+    public Place edited(String newName, String newIcon, String newList) {
+        return new Place(newName, lat, lon, link, time, newIcon, newList);
+    }
+
+    /** The first emoji of the text, including skin tone, flags and joined emojis; null if there is none. */
+    public static String firstEmoji(String text) {
+        if (text == null || text.trim().isEmpty()) return null;
+        String s = text.trim();
+        int first = s.codePointAt(0);
+        int end = Character.charCount(first);
+        boolean keycap = first < 0x80 && s.indexOf(0x20E3) > 0 && "0123456789#*".indexOf(first) >= 0;
+        boolean symbol = first == 0xA9 || first == 0xAE || first == 0x203C || first == 0x2049
+                || (first >= 0x2190 && !Character.isLetterOrDigit(first));
+        if (!keycap && !symbol) return null;
+        boolean flag = first >= 0x1F1E6 && first <= 0x1F1FF;
+        while (end < s.length()) {
+            int c = s.codePointAt(end);
+            if (c == 0xFE0F || c == 0xFE0E || c == 0x20E3 || (c >= 0x1F3FB && c <= 0x1F3FF) || (c >= 0xE0020 && c <= 0xE007F)) {
+                end += Character.charCount(c);
+            } else if (c == 0x200D && end + 1 < s.length()) {
+                end += 1 + Character.charCount(s.codePointAt(end + 1));
+            } else if (flag && c >= 0x1F1E6 && c <= 0x1F1FF) {
+                end += Character.charCount(c);
+                flag = false;
+            } else {
+                break;
+            }
+        }
+        return s.substring(0, end);
     }
 
     /** Same spot (about 10 cm), whatever the name. */

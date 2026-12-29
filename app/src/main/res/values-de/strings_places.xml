@@ -9,7 +9,6 @@
     <string name="places_saved">Gespeichert</string>
     <string name="places_duplicate">Schon gespeichert als „%1$s“</string>
     <string name="places_open">Öffnen</string>
-    <string name="places_rename">Umbenennen</string>
     <string name="places_delete">Löschen</string>
     <string name="places_delete_confirm">„%1$s“ wirklich löschen?</string>
     <string name="places_import">Importieren</string>
@@ -20,4 +19,19 @@
     <string name="places_about">Über</string>
     <string name="places_about_text">Ultimate Maps ist eine veränderte Version von GMaps WV von woheller69, das auf Maps der Divested Computing Group aufbaut.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Freie Software unter der GNU AGPL 3.0 oder neuer, ohne jede Gewährleistung.</string>
     <string name="places_source">Quellcode</string>
+    <string name="places_edit">Bearbeiten</string>
+    <string name="places_list">Liste</string>
+    <string name="places_no_list">Keine Liste</string>
+    <string name="places_new_list">Neue Liste</string>
+    <string name="places_edit_list">Liste ändern</string>
+    <string name="places_delete_list">Liste löschen</string>
+    <string name="places_delete_list_confirm">Liste „%1$s“ löschen? Die Orte darin bleiben erhalten.</string>
+    <string name="places_list_empty">Diese Liste ist leer. Tippe einen Ort an, dann „Bearbeiten“, und wähle diese Liste.</string>
+    <string name="places_list_name_taken">Bitte gib einen Namen ein, den es noch nicht gibt.</string>
+    <string name="places_icon_hint">Emoji (leer = nicht auf der Karte)</string>
+    <string name="places_icon_of_place">Symbol auf der Karte (hat Vorrang vor dem der Liste)</string>
+    <string name="places_icon_of_list">Symbol auf der Karte für alle Orte dieser Liste</string>
+    <string name="places_more">Mehr</string>
+    <string name="places_close">Schließen</string>
+    <string name="places_back">Zurück</string>
 </resources>

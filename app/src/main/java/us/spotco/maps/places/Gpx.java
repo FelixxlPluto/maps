@@ -28,14 +28,28 @@ public final class Gpx {
     private Gpx() {
     }
 
-    public static String write(List<Place> places) {
+    /** Namespace of the list definitions in the GPX metadata. */
+    private static final String NS = "https://github.com/FelixxlPluto/maps";
+
+    public static String write(Library library) {
         StringBuilder out = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                 + "<gpx version=\"1.1\" creator=\"Ultimate Maps\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n");
-        for (Place p : places) {
+        if (!library.lists.isEmpty()) {
+            out.append("  <metadata><extensions>\n");
+            for (PlaceList list : library.lists) {
+                out.append("    <um:list xmlns:um=\"").append(NS).append("\" name=\"").append(escape(list.name)).append('"');
+                if (list.icon != null) out.append(" icon=\"").append(escape(list.icon)).append('"');
+                out.append("/>\n");
+            }
+            out.append("  </extensions></metadata>\n");
+        }
+        for (Place p : library.places) {
             out.append("  <wpt lat=\"").append(Place.decimal(p.lat)).append("\" lon=\"").append(Place.decimal(p.lon)).append("\">\n");
             if (p.time != null) out.append("    <time>").append(escape(p.time)).append("</time>\n");
             out.append("    <name>").append(escape(p.name)).append("</name>\n");
             if (p.link != null) out.append("    <link href=\"").append(escape(p.link)).append("\"/>\n");
+            if (p.icon != null) out.append("    <sym>").append(escape(p.icon)).append("</sym>\n");
+            if (p.list != null) out.append("    <type>").append(escape(p.list)).append("</type>\n");
             out.append("  </wpt>\n");
         }
         return out.append("</gpx>\n").toString();
@@ -58,7 +72,7 @@ public final class Gpx {
     }
 
     /** @throws IOException if this is not a readable GPX file. */
-    public static List<Place> read(InputStream in) throws IOException {
+    public static Library read(InputStream in) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         for (int n; (n = in.read(buffer)) != -1; ) {
@@ -77,15 +91,21 @@ public final class Gpx {
         } catch (ParserConfigurationException | SAXException e) {
             throw new IOException("Not a valid GPX file", e);
         }
-        return handler.places;
+        // lists that are only named at a place (e.g. categories of other apps)
+        for (Place place : handler.library.places) {
+            if (place.list != null && handler.library.list(place.list) == null) {
+                handler.library.lists.add(new PlaceList(place.list, null));
+            }
+        }
+        return handler.library;
     }
 
     private static final class Handler extends DefaultHandler {
-        final List<Place> places = new ArrayList<>();
+        final Library library = new Library();
         private final StringBuilder text = new StringBuilder();
         private int depth;
         private int waypointDepth;
-        private String lat, lon, name, time, link;
+        private String lat, lon, name, time, link, icon, list;
 
         @Override
         public InputSource resolveEntity(String publicId, String systemId) {
@@ -101,7 +121,12 @@ public final class Gpx {
                 waypointDepth = depth;
                 lat = attributes.getValue("lat");
                 lon = attributes.getValue("lon");
-                name = time = link = null;
+                name = time = link = icon = list = null;
+            } else if (uri.equals(NS) && localName.equals("list")) {
+                String listName = attributes.getValue("name");
+                if (listName != null && !listName.trim().isEmpty() && library.list(listName.trim()) == null) {
+                    library.lists.add(new PlaceList(listName, attributes.getValue("icon")));
+                }
             } else if (waypointDepth > 0 && depth == waypointDepth + 1 && localName.equals("link") && link == null) {
                 link = attributes.getValue("href");
             }
@@ -117,6 +142,8 @@ public final class Gpx {
             if (waypointDepth > 0 && depth == waypointDepth + 1) {
                 if (localName.equals("name")) name = text.toString();
                 if (localName.equals("time")) time = text.toString().trim();
+                if (localName.equals("sym")) icon = text.toString();
+                if (localName.equals("type")) list = text.toString();
             } else if (waypointDepth > 0 && depth == waypointDepth) {
                 add();
                 waypointDepth = 0;
@@ -129,7 +156,7 @@ public final class Gpx {
             try {
                 double a = Double.parseDouble(lat.trim());
                 double o = Double.parseDouble(lon.trim());
-                if (Place.validCoordinates(a, o)) places.add(new Place(name, a, o, link, time));
+                if (Place.validCoordinates(a, o)) library.places.add(new Place(name, a, o, link, time, icon, list));
             } catch (NumberFormatException ignored) {
                 // waypoint with broken coordinates is skipped
             }
