@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places_save">Ort speichern</string>
+    <string name="places_title">Gespeicherte Orte</string>
+    <string name="places_empty">Noch keine Orte gespeichert.</string>
+    <string name="places_none_here">Kein Ort gefunden. Tippe zuerst einen Ort auf der Karte an.</string>
+    <string name="places_center_warning">Achtung: Das ist nur die Mitte der Karte, kein bestimmter Ort.</string>
+    <string name="places_name_hint">Name</string>
+    <string name="places_saved">Gespeichert</string>
+    <string name="places_duplicate">Schon gespeichert als „%1$s“</string>
+    <string name="places_open">Öffnen</string>
+    <string name="places_rename">Umbenennen</string>
+    <string name="places_delete">Löschen</string>
+    <string name="places_delete_confirm">„%1$s“ wirklich löschen?</string>
+    <string name="places_import">Importieren</string>
+    <string name="places_export">Exportieren</string>
+    <string name="places_exported">Exportierte Orte: %1$d</string>
+    <string name="places_imported">Neue Orte: %1$d\nSchon vorhanden: %2$d</string>
+    <string name="places_error">Das hat nicht geklappt. Deine gespeicherten Orte wurden nicht verändert.</string>
+    <string name="places_about">Über</string>
+    <string name="places_about_text">Ultimate Maps ist eine veränderte Version von GMaps WV von woheller69, das auf Maps der Divested Computing Group aufbaut.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Freie Software unter der GNU AGPL 3.0 oder neuer, ohne jede Gewährleistung.</string>
+    <string name="places_source">Quellcode</string>
+</resources>

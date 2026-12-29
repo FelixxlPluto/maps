@@ -11,11 +11,11 @@ android {
         includeInBundle = false
     }
     defaultConfig {
-        applicationId "us.spotco.maps"
+        applicationId "io.github.felixxlpluto.ultimatemaps"
         minSdkVersion 21
         targetSdk 35
-        versionCode 50
-        versionName "5.0"
+        versionCode 1
+        versionName "1.0"
     }
     buildTypes {
         debug {
@@ -38,5 +38,5 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.5.0'
-    implementation 'com.github.woheller69:FreeDroidWarn:V1.+'
+    testImplementation 'junit:junit:4.13.2'
 }

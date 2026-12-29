@@ -1,3 +1,22 @@
+Ultimate Maps
+=============
+A modified version of [GMaps WV](https://github.com/woheller69/maps) by woheller69, which continues
+[Maps](https://github.com/Divested-Mobile/maps) by Divested Computing Group, the original author.
+
+Changes (2026-12-29, FelixxlPluto):
+- Save places locally (name and coordinates from the current page), then open, rename or delete them
+- GPX 1.1 export and import without duplicates
+- Own app ID, name and icon
+- Removed the two startup dialogs of the original developer
+
+Saved places stay on the device, in a folder excluded from Android backups. Uninstalling the app
+deletes them, so export them first.
+
+Licensed under the GNU AGPL 3.0 or later, see [LICENSE](LICENSE).
+
+---
+*Below is the unchanged README of GMaps WV.*
+
  ```
 Google has announced that, starting in 2026/2027, all apps on certified Android devices
 will require the developer to submit personal identity details directly to Google.

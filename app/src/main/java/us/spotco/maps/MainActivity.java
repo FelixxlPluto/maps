@@ -13,6 +13,9 @@ GNU Affero General Public License for more details.
 
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Modified 2026-12-29 by FelixxlPluto (Ultimate Maps): added locally saved places,
+removed the two startup dialogs.
 */
 package us.spotco.maps;
 
@@ -53,7 +56,7 @@ import android.widget.Toast;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewFeature;
 
-import org.woheller69.freeDroidWarn.FreeDroidWarn;
+import us.spotco.maps.places.PlacesUi;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.ArrayList;
@@ -68,6 +71,7 @@ public class MainActivity extends Activity {
     private CookieManager mapsCookieManager = null;
     private final Context context = this;
     private LocationManager locationManager;
+    private PlacesUi placesUi;
 
     private static final ArrayList<String> allowedDomains = new ArrayList<String>();
     private static final ArrayList<String> allowedDomainsStart = new ArrayList<String>();
@@ -373,8 +377,31 @@ public class MainActivity extends Activity {
 
         //Load Google Maps
         mapsWebView.loadUrl(urlToLoad);
-        FreeDroidWarn.showWarningOnUpgrade(this, BuildConfig.VERSION_CODE);
-        if (GithubStar.shouldShowStarDialog(this)) GithubStar.starDialog(this, "https://github.com/woheller69/maps");
+        //Button for saved places
+        placesUi = new PlacesUi(this, new PlacesUi.Host() {
+            @Override
+            public String currentUrl() {
+                return mapsWebView.getUrl();
+            }
+
+            @Override
+            public void open(String url) {
+                String language = getSavedLanguage();
+                if (language != null && !url.contains("?hl=") && !url.contains("&hl=")) {
+                    url += (url.contains("?") ? "&" : "?") + "hl=" + language;
+                }
+                mapsWebView.loadUrl(url);
+            }
+        });
+        placesUi.addButton();
+
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (!placesUi.onActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
     @Override

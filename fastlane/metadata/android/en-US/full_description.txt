@@ -1,1 +1,3 @@
 This is a restricted WebView wrapper for accessing the web version of Google Maps. Intended for use when OpenStreetMap isn't enough.
+
+Ultimate Maps is a modified version of GMaps WV (woheller69), originally Maps by Divested Computing Group. It adds locally saved places with GPX export and import.
