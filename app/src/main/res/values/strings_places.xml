@@ -8,7 +8,6 @@
     <string name="places_name_hint">Name</string>
     <string name="places_saved">Saved</string>
     <string name="places_duplicate">Already saved as “%1$s”</string>
-    <string name="places_open">Open</string>
     <string name="places_delete">Delete</string>
     <string name="places_delete_confirm">Really delete “%1$s”?</string>
     <string name="places_import">Import</string>
@@ -17,7 +16,7 @@
     <string name="places_imported">New places: %1$d\nAlready saved: %2$d</string>
     <string name="places_error">That did not work. Your saved places were not changed.</string>
     <string name="places_about">About</string>
-    <string name="places_about_text">Ultimate Maps is a modified version of GMaps WV by woheller69, which is based on Maps by Divested Computing Group.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Free software under the GNU AGPL 3.0 or later, without any warranty.</string>
+    <string name="places_about_text">Ultimate Maps is a modified version of GMaps WV by woheller69, which is based on Maps by Divested Computing Group.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Free software under the GNU AGPL 3.0 or later, without any warranty. Maps: © OpenStreetMap contributors, CyclOSM, Waymarked Trails. Leaflet © Volodymyr Agafonkin (BSD 2-Clause).</string>
     <string name="places_source">Source code</string>
     <string name="places_edit">Edit</string>
     <string name="places_list">List</string>
@@ -26,12 +25,29 @@
     <string name="places_edit_list">Edit list</string>
     <string name="places_delete_list">Delete list</string>
     <string name="places_delete_list_confirm">Delete the list “%1$s”? Its places are kept.</string>
-    <string name="places_list_empty">This list is empty. Open a place, choose “Edit” and pick this list.</string>
     <string name="places_list_name_taken">Please enter a name that is not used yet.</string>
-    <string name="places_icon_hint">Emoji (empty = not on the map)</string>
-    <string name="places_icon_of_place">Icon on the map (overrides the icon of the list)</string>
-    <string name="places_icon_of_list">Icon on the map for all places of this list</string>
     <string name="places_more">More</string>
     <string name="places_close">Close</string>
     <string name="places_back">Back</string>
+    <string name="places_icon_hint">Any emoji</string>
+    <string name="places_list_empty">This list is empty.</string>
+    <string name="places_lists">Lists</string>
+    <string name="places_single">Places</string>
+    <string name="osm_switch">Switch map</string>
+    <string name="osm_search">Search (OpenStreetMap)</string>
+    <string name="osm_search_hint">Address or place</string>
+    <string name="osm_search_failed">Search failed. Are you online?</string>
+    <string name="osm_no_results">Nothing found</string>
+    <string name="osm_locate">My location</string>
+    <string name="osm_no_location">Location not available. Is GPS on?</string>
+    <string name="osm_tap_again">Allow the location, then tap again</string>
+    <string name="osm_layers">Map style</string>
+    <string name="osm_layer_standard">Standard</string>
+    <string name="osm_layer_cycle">Cycle map</string>
+    <string name="osm_layer_hiking">Hiking routes</string>
+    <string name="osm_filter">Show on map</string>
+    <string name="osm_filter_singles">Places without a list</string>
+    <string name="osm_center_note">Middle of the map. Hold a point to save exactly that one.</string>
+    <string name="places_show_google">View in Google (reviews)</string>
+    <string name="places_navigate">Navigate</string>
 </resources>

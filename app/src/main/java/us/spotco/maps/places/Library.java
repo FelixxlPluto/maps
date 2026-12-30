@@ -19,7 +19,7 @@ public final class Library {
         return null;
     }
 
-    /** Emoji to show on the map: the place's own one, else its list's one; null = stays hidden. */
+    /** Emoji to show on the OSM map: the place's own one, else its list's one; null = stays hidden. */
     public String mapIcon(Place place) {
         if (place.icon != null) return place.icon;
         PlaceList list = place.list == null ? null : list(place.list);

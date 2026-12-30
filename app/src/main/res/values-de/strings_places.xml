@@ -8,7 +8,6 @@
     <string name="places_name_hint">Name</string>
     <string name="places_saved">Gespeichert</string>
     <string name="places_duplicate">Schon gespeichert als „%1$s“</string>
-    <string name="places_open">Öffnen</string>
     <string name="places_delete">Löschen</string>
     <string name="places_delete_confirm">„%1$s“ wirklich löschen?</string>
     <string name="places_import">Importieren</string>
@@ -17,7 +16,7 @@
     <string name="places_imported">Neue Orte: %1$d\nSchon vorhanden: %2$d</string>
     <string name="places_error">Das hat nicht geklappt. Deine gespeicherten Orte wurden nicht verändert.</string>
     <string name="places_about">Über</string>
-    <string name="places_about_text">Ultimate Maps ist eine veränderte Version von GMaps WV von woheller69, das auf Maps der Divested Computing Group aufbaut.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Freie Software unter der GNU AGPL 3.0 oder neuer, ohne jede Gewährleistung.</string>
+    <string name="places_about_text">Ultimate Maps ist eine veränderte Version von GMaps WV von woheller69, das auf Maps der Divested Computing Group aufbaut.\n\n© Divested Computing Group, woheller69, FelixxlPluto. Freie Software unter der GNU AGPL 3.0 oder neuer, ohne jede Gewährleistung. Karten: © OpenStreetMap-Mitwirkende, CyclOSM, Waymarked Trails. Leaflet © Volodymyr Agafonkin (BSD 2-Clause).</string>
     <string name="places_source">Quellcode</string>
     <string name="places_edit">Bearbeiten</string>
     <string name="places_list">Liste</string>
@@ -26,12 +25,29 @@
     <string name="places_edit_list">Liste ändern</string>
     <string name="places_delete_list">Liste löschen</string>
     <string name="places_delete_list_confirm">Liste „%1$s“ löschen? Die Orte darin bleiben erhalten.</string>
-    <string name="places_list_empty">Diese Liste ist leer. Tippe einen Ort an, dann „Bearbeiten“, und wähle diese Liste.</string>
     <string name="places_list_name_taken">Bitte gib einen Namen ein, den es noch nicht gibt.</string>
-    <string name="places_icon_hint">Emoji (leer = nicht auf der Karte)</string>
-    <string name="places_icon_of_place">Symbol auf der Karte (hat Vorrang vor dem der Liste)</string>
-    <string name="places_icon_of_list">Symbol auf der Karte für alle Orte dieser Liste</string>
     <string name="places_more">Mehr</string>
     <string name="places_close">Schließen</string>
     <string name="places_back">Zurück</string>
+    <string name="places_icon_hint">Beliebiges Emoji</string>
+    <string name="places_list_empty">Diese Liste ist noch leer.</string>
+    <string name="places_lists">Listen</string>
+    <string name="places_single">Orte</string>
+    <string name="osm_switch">Karte wechseln</string>
+    <string name="osm_search">Suchen (OpenStreetMap)</string>
+    <string name="osm_search_hint">Adresse oder Ort</string>
+    <string name="osm_search_failed">Suche fehlgeschlagen. Bist du online?</string>
+    <string name="osm_no_results">Nichts gefunden</string>
+    <string name="osm_locate">Mein Standort</string>
+    <string name="osm_no_location">Standort nicht verfügbar. Ist GPS an?</string>
+    <string name="osm_tap_again">Standort erlauben, dann nochmal tippen</string>
+    <string name="osm_layers">Kartenart</string>
+    <string name="osm_layer_standard">Standard</string>
+    <string name="osm_layer_cycle">Radkarte</string>
+    <string name="osm_layer_hiking">Wanderrouten</string>
+    <string name="osm_filter">Auf der Karte zeigen</string>
+    <string name="osm_filter_singles">Orte ohne Liste</string>
+    <string name="osm_center_note">Mitte der Karte. Halte einen Punkt gedrückt, um genau den zu speichern.</string>
+    <string name="places_show_google">In Google ansehen (Bewertungen)</string>
+    <string name="places_navigate">Navigation starten</string>
 </resources>

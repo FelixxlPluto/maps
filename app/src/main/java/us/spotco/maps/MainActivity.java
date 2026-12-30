@@ -15,7 +15,8 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 Modified 2026-12-29 by FelixxlPluto (Ultimate Maps): added locally saved places,
-removed the two startup dialogs.
+removed the two startup dialogs,
+and added a switch to an OpenStreetMap view.
 */
 package us.spotco.maps;
 
@@ -40,7 +41,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -395,11 +395,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public View mapView() {
+            public WebView mapView() {
                 return mapsWebView;
             }
         });
-        placesUi.addControls();
+        placesUi.addButtons();
 
     }
 
@@ -422,6 +422,7 @@ public class MainActivity extends Activity {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             switch (keyCode) {
                 case KeyEvent.KEYCODE_BACK:
+                    if (placesUi.onBack()) return true;
                     if (mapsWebView.canGoBack() && !mapsWebView.getUrl().equals("about:blank")) {
                         mapsWebView.goBack();
                     } else {

@@ -25,8 +25,8 @@ public final class Place {
     }
 
     public Place(String name, double lat, double lon, String link, String time, String icon, String list) {
-        this.icon = firstEmoji(icon);
         this.list = list == null || list.trim().isEmpty() ? null : list.trim();
+        this.icon = this.list == null ? firstEmoji(icon) : null; // either a list or an own icon
         this.lat = lat;
         this.lon = lon;
         this.name = name == null || name.trim().isEmpty() ? coordinates(lat, lon) : name.trim();
@@ -47,7 +47,9 @@ public final class Place {
         boolean keycap = first < 0x80 && s.indexOf(0x20E3) > 0 && "0123456789#*".indexOf(first) >= 0;
         boolean symbol = first == 0xA9 || first == 0xAE || first == 0x203C || first == 0x2049
                 || (first >= 0x2190 && !Character.isLetterOrDigit(first));
-        if (!keycap && !symbol) return null;
+        // e.g. the info sign: a letter that is turned into an emoji by the following FE0F
+        boolean presented = first > 0x7F && end < s.length() && s.charAt(end) == 0xFE0F;
+        if (!keycap && !symbol && !presented) return null;
         boolean flag = first >= 0x1F1E6 && first <= 0x1F1FF;
         while (end < s.length()) {
             int c = s.codePointAt(end);

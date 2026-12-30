@@ -28,16 +28,15 @@ public class GpxTest {
 
     @Test
     public void listsAndIconsSurviveExport() throws IOException {
-        Library library = of(new Place("A", 1, 2, null, null, "🍕", "Essen & Trinken"), new Place("B", 3, 4, null, null));
+        Library library = of(new Place("A", 1, 2, null, null, null, "Essen & Trinken"), new Place("B", 3, 4, null, null, "🍕", null));
         library.lists.add(new PlaceList("Essen & Trinken", "🍺"));
         library.lists.add(new PlaceList("Leer", null));
         Library back = library(Gpx.write(library));
         assertEquals(2, back.lists.size());
         assertEquals("🍺", back.list("Essen & Trinken").icon);
         assertNull(back.list("Leer").icon);
-        assertEquals("🍕", back.places.get(0).icon);
         assertEquals("Essen & Trinken", back.places.get(0).list);
-        assertNull(back.places.get(1).icon);
+        assertEquals("🍕", back.places.get(1).icon);
     }
 
     @Test

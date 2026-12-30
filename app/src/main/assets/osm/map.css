@@ -1,0 +1,6 @@
+html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.um { font-size: 28px; line-height: 36px; text-align: center; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
+}

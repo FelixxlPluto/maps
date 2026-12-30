@@ -56,11 +56,11 @@ public class PlaceStoreTest {
     }
 
     @Test
-    public void listsDecideWhatIsOnTheMap() throws IOException {
+    public void onlyPlacesWithAnIconOrListIconGoOnTheMap() throws IOException {
         PlaceStore store = new PlaceStore(folder.getRoot());
         store.saveList(null, "Food", "🍕");
-        store.add(new Place("inherits", 1, 6, null, null, null, "Food"));
-        store.add(new Place("own", 2, 6, null, null, "☕", "Food"));
+        store.add(new Place("in list", 1, 6, null, null, null, "Food"));
+        store.add(new Place("own", 2, 6, null, null, "☕", null));
         store.add(place("hidden", 3));
         Library library = store.load();
         assertEquals("🍕", library.mapIcon(library.places.get(0)));

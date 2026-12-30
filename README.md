@@ -6,7 +6,11 @@ A modified version of [GMaps WV](https://github.com/woheller69/maps) by woheller
 Changes (2026-12-29, FelixxlPluto):
 - Save places locally (name and coordinates from the current page), then open, rename or delete them
 - GPX 1.1 export and import without duplicates
-- Lists with an emoji; places or lists with an emoji are shown on the map (drawn by the app, invisible to Google)
+- Lists with an emoji, or an own emoji for a single place
+- Switch between Google Maps and OpenStreetMap at the same position. The OSM view shows the saved
+  places with an emoji and has search, location, cycle and hiking maps (Leaflet, BSD 2-Clause).
+  It contacts tile.openstreetmap.org, nominatim.openstreetmap.org (search only), and CyclOSM or
+  Waymarked Trails when chosen. While it is shown, the Google page is cut off the network.
 - Own app ID, name and icon
 - Removed the two startup dialogs of the original developer
 
