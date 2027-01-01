@@ -7,6 +7,7 @@ package us.spotco.maps.places;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -16,6 +17,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebView;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -108,11 +110,27 @@ public final class PlacesUi {
 
     // ---- saving and editing a place
 
-    /** @return true if the back key was used to leave the OSM view. */
+    public static boolean hasOwnMap(Context context) {
+        return MapDownloads.best(context) != null;
+    }
+
+    public void showOwnMap() {
+        maps.showOsm();
+    }
+
+    public void askGoogleLocation(String origin, GeolocationPermissions.Callback callback) {
+        maps.askGoogleLocation(origin, callback);
+    }
+
+    /** @return true if the back key was used to go back to Google. */
     public boolean onBack() {
-        if (!maps.isOsm()) return false;
+        if (!maps.isOsm() || !maps.cameFromGoogle()) return false;
         maps.backToGoogle();
         return true;
+    }
+
+    public void onGooglePageFinished(WebView view, String url) {
+        maps.onGooglePageFinished(view, url);
     }
 
     /** Saves a position picked on the OSM map. */

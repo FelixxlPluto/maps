@@ -16,7 +16,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 Modified 2026-12-29 by FelixxlPluto (Ultimate Maps): added locally saved places,
 removed the two startup dialogs,
-and added a switch to an OpenStreetMap view.
+added a switch to an OpenStreetMap view, offline maps,
+and Google only gets the location after asking.
 */
 package us.spotco.maps;
 
@@ -95,14 +96,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-
-        if (canUseLocation) {
-            locationListenerGPS = getNewLocationListener();
-            locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, locationListenerGPS);
-            }
-        }
+        // GPS is not kept running: only the location button of the OSM view asks for a position
     }
 
     @Override
@@ -162,32 +156,8 @@ public class MainActivity extends Activity {
         //Give location access
         mapsWebView.setWebChromeClient(new WebChromeClient() {
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (canUseLocation) {
-                    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        if(locationRequestCount < 2) { //Don't annoy the user
-                            new AlertDialog.Builder(context)
-                                    .setTitle(R.string.title_location_permission)
-                                    .setMessage(R.string.text_location_permission)
-                                    .setNegativeButton(android.R.string.no, (dialogInterface, i) -> {
-                                        //Disable prompts
-                                        locationRequestCount = 100;
-                                    }).setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
-                                        //Prompt the user once explanation has been shown
-                                        requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 100);
-                                    })
-                                    .create()
-                                    .show();
-                        }
-                        locationRequestCount++;
-                    } else {
-                        if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                            Toast.makeText(context, R.string.error_no_gps, Toast.LENGTH_LONG).show();
-                        }
-                    }
-                }
-                if (origin.contains("google.com")) {
-                    callback.invoke(origin, true, false);
-                }
+                //Google only gets the location after an explicit yes
+                if (origin.contains("google.com")) placesUi.askGoogleLocation(origin, callback);
             }
         });
 
@@ -333,6 +303,8 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
 
+                if (placesUi != null) placesUi.onGooglePageFinished(view, url);
+
                 //Save language if present
                 saveSelectedLanguage(url);
 
@@ -376,8 +348,9 @@ public class MainActivity extends Activity {
         //Change the User-Agent
         mapsWebSettings.setUserAgentString("Mozilla/5.0 (Linux; Unspecified Device) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36");
 
-        //Load Google Maps
-        mapsWebView.loadUrl(urlToLoad);
+        //Load Google Maps, unless an offline map is there and no link was opened: then nothing goes online
+        boolean ownMapFirst = getIntent().getData() == null && PlacesUi.hasOwnMap(this);
+        if (!ownMapFirst) mapsWebView.loadUrl(urlToLoad);
         //Button for saved places
         placesUi = new PlacesUi(this, new PlacesUi.Host() {
             @Override
@@ -400,6 +373,7 @@ public class MainActivity extends Activity {
             }
         });
         placesUi.addButtons();
+        if (ownMapFirst) placesUi.showOwnMap();
 
     }
 

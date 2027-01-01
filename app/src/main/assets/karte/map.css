@@ -1,0 +1,4 @@
+html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.um { width: 36px; height: 36px; font-size: 19px; line-height: 36px; text-align: center; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.me { width: 14px; height: 14px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 6px rgba(0,0,0,.5); }

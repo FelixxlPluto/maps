@@ -7,12 +7,13 @@ Changes (2026-12-29, FelixxlPluto):
 - Save places locally (name and coordinates from the current page), then open, rename or delete them
 - GPX 1.1 export and import without duplicates
 - Lists with an emoji, or an own emoji for a single place
-- Switch between Google Maps and OpenStreetMap at the same position. The OSM view shows the saved
-  places with an emoji and has search, location, cycle and hiking maps (Leaflet, BSD 2-Clause).
-  It contacts tile.openstreetmap.org, nominatim.openstreetmap.org (search only), and CyclOSM or
-  Waymarked Trails when chosen. While it is shown, the Google page is cut off the network.
-- Own app ID, name and icon
-- Removed the two startup dialogs of the original developer
+- A second, own map ("Meine Karte") at the same position, built on OpenStreetMap data. It shows the
+  saved places with an emoji. Maps of Cologne and NRW can be loaded for offline use (MapLibre GL JS,
+  PMTiles, Protomaps; files built by the "Karten" workflow of this repository). Online styles and
+  the address search are only used when chosen. With an offline map, the app starts without
+  contacting any server.
+- Google only gets the location after asking. Leaving Google unloads its page and deletes cookies
+  and site storage. GPS does not run while the app is just open.
 
 Saved places stay on the device, in a folder excluded from Android backups. Uninstalling the app
 deletes them, so export them first.

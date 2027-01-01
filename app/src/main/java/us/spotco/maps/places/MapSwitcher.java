@@ -15,6 +15,9 @@ import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -36,7 +39,8 @@ import us.spotco.maps.R;
 
 /**
  * Switches between Google Maps and OpenStreetMap at the same position and holds the
- * functions of the OpenStreetMap view. While OSM is shown, Google is cut off the network.
+ * functions of the OpenStreetMap view. Google is a guest: leaving it unloads the page and deletes
+ * cookies and site storage, so every visit starts fresh.
  */
 final class MapSwitcher {
 
@@ -67,12 +71,17 @@ final class MapSwitcher {
     /** Position when OSM was opened, to leave Google's page as it was if nothing moved. */
     private MapCamera openedAt;
     /** Where the OSM view was last left; it starts with the same overview as the page. */
-    private MapCamera lastSeen = new MapCamera(51.2, 10.4, 6);
+    private MapCamera lastSeen = new MapCamera(50.9413, 6.9583, 12);
     private OsmSearch.Hit pin;
+    private String lastGoogleUrl;
+    private boolean clearHistoryWhenLoaded;
     private final List<Place> drawn = new ArrayList<>();
     private final Set<String> hiddenLists = new HashSet<>();
     private boolean hideSingles;
-    private int layer;
+    /** "offline", one of the online styles, or null while nothing is chosen. */
+    private String style;
+    /** The answer to "may Google have the location?", for one visit. */
+    private Boolean googleMayLocate;
     private LinearLayout tools;
     private TextView toggle;
 
@@ -88,9 +97,9 @@ final class MapSwitcher {
 
     void addButtons() {
         toggle = new TextView(activity);
-        toggle.setText("OSM");
+        toggle.setText(R.string.own_map_button);
         toggle.setTextColor(0xFFFFFFFF);
-        toggle.setTextSize(14);
+        toggle.setTextSize(12);
         toggle.setTypeface(Typeface.DEFAULT_BOLD);
         toggle.setGravity(Gravity.CENTER);
         toggle.setBackgroundResource(R.drawable.bg_places_button);
@@ -140,37 +149,97 @@ final class MapSwitcher {
                 google.getHeight() / activity.getResources().getDisplayMetrics().density);
     }
 
-    private void showOsm() {
+    boolean cameFromGoogle() {
+        return lastGoogleUrl != null;
+    }
+
+    void showOsm() {
         MapCamera position = googlePosition();
         WebView google = host.mapView();
-        if (osm == null) {
+        boolean first = osm == null;
+        if (first) {
             // created on first use: OpenStreetMap is not contacted before that
             osm = new OsmMap(activity, this::onMapEvent);
             ((ViewGroup) google.getParent()).addView(osm.view, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
+        String url = google.getUrl();
+        if (url != null && url.startsWith("https://")) lastGoogleUrl = url;
+        // block first, so the leaving page cannot send anything any more
         google.getSettings().setBlockNetworkLoads(true);
+        google.loadUrl("about:blank");
         google.onPause();
         google.setVisibility(View.GONE);
+        forgetGoogle();
         osm.view.setVisibility(View.VISIBLE);
         osm.view.onResume();
+        if (first) lastSeen = loadView();
         openedAt = position != null ? position : lastSeen;
-        if (position != null) centre(position.lat, position.lon, position.zoom);
+        centre(openedAt.lat, openedAt.lon, openedAt.zoom);
         setState(true);
         refresh();
+        if (style == null) {
+            if (MapDownloads.best(activity) != null) applyStyle("offline");
+            else askFirstMap();
+        }
     }
 
     /** Back to Google at the position that is visible in OSM. */
     void backToGoogle() {
         osm.view.evaluateJavascript("um.view()", json -> {
             MapCamera now = camera(json);
-            boolean moved = now != null && (openedAt == null || !now.isCloseTo(openedAt));
+            boolean moved = now != null && (lastGoogleUrl == null || openedAt == null || !now.isCloseTo(openedAt));
             if (now != null) lastSeen = now;
             showGoogle(moved ? now.googleUrl() : null);
         });
     }
 
-    /** @param url page to open, null to keep the page as it was */
+    void askGoogleLocation(String origin, GeolocationPermissions.Callback callback) {
+        if (googleMayLocate != null) {
+            callback.invoke(origin, googleMayLocate, false);
+            return;
+        }
+        new AlertDialog.Builder(activity)
+                .setMessage(R.string.google_location_ask)
+                .setNegativeButton(R.string.answer_no, (d, w) -> {
+                    googleMayLocate = false;
+                    callback.invoke(origin, false, false);
+                })
+                .setPositiveButton(R.string.answer_yes, (d, w) -> {
+                    googleMayLocate = true;
+                    if (!hasLocationPermission()) requestLocationPermission();
+                    callback.invoke(origin, true, false);
+                })
+                .setOnCancelListener(d -> callback.invoke(origin, false, false))
+                .show();
+    }
+
+    private boolean hasLocationPermission() {
+        return activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestLocationPermission() {
+        activity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION}, 101);
+    }
+
+    private void forgetGoogle() {
+        googleMayLocate = null;
+        CookieManager.getInstance().removeAllCookies(null);
+        CookieManager.getInstance().setCookie(".google.com", "SOCS=CAI;"); // as at app start: no consent page
+        WebStorage.getInstance().deleteAllData();
+    }
+
+    /** The empty page in between must not be reachable with the back key. */
+    void onGooglePageFinished(WebView view, String url) {
+        if (clearHistoryWhenLoaded && url.startsWith("https://")) {
+            view.clearHistory();
+            clearHistoryWhenLoaded = false;
+        }
+    }
+
+    /** @param url page to open, null for the one that was shown before */
     void showGoogle(String url) {
         WebView google = host.mapView();
         google.getSettings().setBlockNetworkLoads(false);
@@ -180,12 +249,14 @@ final class MapSwitcher {
         osm.view.setVisibility(View.GONE);
         removePin();
         setState(false);
-        if (url != null) host.open(url);
+        clearHistoryWhenLoaded = true;
+        if (url == null) url = lastGoogleUrl != null ? lastGoogleUrl : "https://www.google.com/maps";
+        host.open(url);
     }
 
     private void setState(boolean showingOsm) {
         osmShown = showingOsm;
-        toggle.setText(showingOsm ? "G" : "OSM");
+        toggle.setText(showingOsm ? "G" : activity.getString(R.string.own_map_button));
         tools.setVisibility(showingOsm ? View.VISIBLE : View.GONE);
     }
 
@@ -248,6 +319,8 @@ final class MapSwitcher {
                 if (Place.validCoordinates(lat, lon)) ui.saveSpot(new Spot("", lat, lon, false));
             } else if (parts[0].equals("pin") && pin != null) {
                 ui.saveSpot(new Spot(pin.name, pin.lat, pin.lon, false));
+            } else if (parts[0].equals("moved")) {
+                saveView(message.substring("moved/".length()));
             } else if (parts[0].equals("nolocation")) {
                 toast(R.string.osm_no_location);
             }
@@ -276,10 +349,8 @@ final class MapSwitcher {
     // ---- tools
 
     private void locate() {
-        if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
-            activity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION}, 101);
+        if (!hasLocationPermission()) {
+            requestLocationPermission();
             toast(R.string.osm_tap_again);
             return;
         }
@@ -287,18 +358,102 @@ final class MapSwitcher {
         osm.run("um.locate()");
     }
 
+    // ---- map style and offline maps
+
+    private void applyStyle(String name) {
+        style = name;
+        if (name.equals("offline")) osm.run("um.offline('" + MapDownloads.best(activity) + "')");
+        else osm.run("um.online('" + name + "')");
+    }
+
+    private void askFirstMap() {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.own_map_title)
+                .setMessage(R.string.own_map_none)
+                .setPositiveButton(R.string.download_koeln, (d, w) -> downloadMap("koeln"))
+                .setNeutralButton(R.string.own_map_online, (d, w) -> applyStyle("standard"))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void downloadMap(String id) {
+        MapDownloads.download(activity, id, () -> applyStyle("offline"));
+    }
+
     private void chooseLayer() {
-        String[] ids = {"standard", "cycle", "hiking"};
-        CharSequence[] names = {activity.getString(R.string.osm_layer_standard),
-                activity.getString(R.string.osm_layer_cycle), activity.getString(R.string.osm_layer_hiking)};
+        String[] ids = {"offline", "standard", "cycle", "hiking"};
+        int[] names = {R.string.osm_layer_offline, R.string.osm_layer_standard,
+                R.string.osm_layer_cycle, R.string.osm_layer_hiking};
+        CharSequence[] items = new CharSequence[ids.length + 1];
+        for (int i = 0; i < ids.length; i++) {
+            items[i] = (ids[i].equals(style) ? "●  " : "○  ") + activity.getString(names[i]);
+        }
+        items[ids.length] = activity.getString(R.string.maps_manage);
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.osm_layers)
-                .setSingleChoiceItems(names, layer, (dialog, which) -> {
-                    layer = which;
-                    osm.run("um.layer('" + ids[which] + "')");
-                    dialog.dismiss();
+                .setItems(items, (dialog, which) -> {
+                    if (which == ids.length) manageMaps();
+                    else if (which == 0 && MapDownloads.best(activity) == null) askFirstMap();
+                    else applyStyle(ids[which]);
                 })
                 .show();
+    }
+
+    private void manageMaps() {
+        CharSequence[] items = new CharSequence[MapDownloads.IDS.length];
+        for (int i = 0; i < items.length; i++) {
+            java.io.File file = MapDownloads.file(activity, MapDownloads.IDS[i]);
+            String name = activity.getString(MapDownloads.NAMES[i]);
+            items[i] = file.exists()
+                    ? activity.getString(R.string.maps_stored, name, file.length() / 1000000)
+                    : activity.getString(R.string.maps_download, name);
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.maps_manage)
+                .setItems(items, (dialog, which) -> {
+                    String id = MapDownloads.IDS[which];
+                    if (!MapDownloads.file(activity, id).exists()) downloadMap(id);
+                    else askDelete(id, activity.getString(MapDownloads.NAMES[which]));
+                })
+                .show();
+    }
+
+    private void askDelete(String id, String name) {
+        new AlertDialog.Builder(activity)
+                .setMessage(activity.getString(R.string.places_delete_confirm, name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.places_delete, (d, w) -> {
+                    if (!MapDownloads.file(activity, id).delete()) return;
+                    if (!"offline".equals(style)) return;
+                    if (MapDownloads.best(activity) != null) {
+                        applyStyle("offline");
+                    } else {
+                        style = null;
+                        askFirstMap();
+                    }
+                })
+                .show();
+    }
+
+    /** Where the own map was last, so that it opens there again. Stays out of backups. */
+    private void saveView(String view) {
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(
+                new java.io.File(activity.getNoBackupFilesDir(), "lastview"))) {
+            out.write(view.getBytes("UTF-8"));
+        } catch (IOException ignored) {
+            // only a convenience
+        }
+    }
+
+    private MapCamera loadView() {
+        try {
+            java.io.File file = new java.io.File(activity.getNoBackupFilesDir(), "lastview");
+            String[] parts = new String(MapFiles.slice(file, 0, 100), "UTF-8").split("/");
+            return new MapCamera(Double.parseDouble(parts[0]), Double.parseDouble(parts[1]),
+                    Double.parseDouble(parts[2]));
+        } catch (IOException | NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            return lastSeen;
+        }
     }
 
     private void chooseFilter() {
