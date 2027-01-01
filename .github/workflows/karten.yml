@@ -1,0 +1,25 @@
+name: Karten
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  karten:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSfL -o pm.tgz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pm.tgz" | sha256sum -c
+          tar xzf pm.tgz pmtiles
+      - run: |
+          for n in 1 2 3 4 5 6; do
+            url="https://build.protomaps.com/$(date -u -d "$n days ago" +%Y%m%d).pmtiles"
+            if curl -sfI "$url" > /dev/null; then break; fi
+          done
+          ./pmtiles extract "$url" karte-koeln.pmtiles --bbox=6.65,50.75,7.30,51.12 --maxzoom=15
+          ./pmtiles extract "$url" karte-nrw.pmtiles --bbox=5.85,50.30,9.47,52.55 --maxzoom=14
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view karten > /dev/null 2>&1 || gh release create karten --title Karten --notes "Offline-Karten. Daten: OpenStreetMap-Mitwirkende (ODbL), aufbereitet von Protomaps."
+          gh release upload karten karte-*.pmtiles --clobber
